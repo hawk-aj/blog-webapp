@@ -39,3 +39,4 @@ serverless/auth_backup.json
 Thumbs.db
 .idea/
 .vscode/
+blog-content/*

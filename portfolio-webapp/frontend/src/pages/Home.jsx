@@ -125,11 +125,11 @@ const Home = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
-            <h1 className="hero-badge-name">
+            {/* <h1 className="hero-badge-name">
               {profile?.name || 'Aarya Jha'}
-            </h1>
+            </h1> */}
             <p className="hero-badge-title">
-              {profile?.title || 'Data Engineer II & AI/ML Researcher'}
+              {profile?.title || 'Data Engineer & AI/ML Researcher'}
             </p>
           </motion.div>
 
@@ -164,11 +164,11 @@ const Home = () => {
           On desktop this is hidden; the hero-right-panel handles it. */}
       <div className="mobile-identity">
         <div className="hero-badge">
-          <h1 className="hero-badge-name">
+          {/* <h1 className="hero-badge-name">
             {profile?.name || 'Aarya Jha'}
-          </h1>
+          </h1> */}
           <p className="hero-badge-title">
-            {profile?.title || 'Data Engineer II & AI/ML Researcher'}
+            {profile?.title || 'Data Engineer & AI/ML Researcher'}
           </p>
         </div>
         <div className="hero-panel-foot">
