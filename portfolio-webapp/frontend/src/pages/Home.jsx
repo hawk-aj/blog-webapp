@@ -5,27 +5,68 @@ import { ArrowRight, Brain, Database, Cpu } from 'lucide-react';
 import axios from 'axios';
 import Room3D from '../components/Room3D';
 
+// ── Tuning ────────────────────────────────────────────────────────────────────
+// Shift the room + stats card left (positive) or right (negative) relative to
+// the nav-right-anchored panel. Increase to open up more space between the room
+// and the name card; decrease (or go negative) to close the gap.
+const ROOM_X_OFFSET = 230; // px — adjust this one value to reposition the room
+// ─────────────────────────────────────────────────────────────────────────────
+
 // Mirror Room3D's sizing so the hero badge can anchor to the room's corner.
 const ROOM_BASE_W = 720;
 const ROOM_BASE_H = 480;
+// Must match pickScale() in Room3D.jsx exactly so roomScaledW stays accurate.
 function pickRoomScale(vw, vh) {
-  if (vw < 640) return Math.max(0.32, Math.min(0.55, (vw * 0.92) / ROOM_BASE_W));
-  if (vw < 1024) return Math.max(0.45, Math.min(0.7, (vw * 0.6) / ROOM_BASE_W));
+  if (vw < 640)  return Math.max(0.28, Math.min(0.44, (vw * 0.82) / ROOM_BASE_W));
+  if (vw < 1024) return Math.max(0.45, Math.min(0.7,  (vw * 0.60) / ROOM_BASE_W));
   return Math.max(0.55, Math.min(0.9, (Math.min(vw, vh * 1.6) * 0.5) / ROOM_BASE_W));
+}
+
+// Returns the x-position (px from page left) where the nav logo sits.
+// Mirrors the navbar layout: .navbar has padding = clamp(1.5rem, 5vw, 4rem),
+// .nav-container is max-width 1100px centred within that space.
+function getNavLeft(vw) {
+  const pp = Math.max(24, Math.min(vw * 0.05, 64)); // clamp(1.5rem, 5vw, 4rem) @ 16px
+  const maxW = 1100;
+  const availW = vw - 2 * pp;
+  return availW > maxW ? (availW - maxW) / 2 + pp : pp;
+}
+
+function getRoomLayout(vw, vh) {
+  const roomScale = pickRoomScale(vw, vh);
+
+  // On mobile (≤ 720px) the hero-right-panel is hidden — just centre the room.
+  // The ROOM_X_OFFSET desktop calculation would produce a negative xCenter on
+  // narrow viewports and push the room completely off-screen.
+  if (vw <= 720) {
+    return { roomScale, navLeft: 0, navRight: vw, panelLeft: vw / 2, roomCenterX: vw / 2 };
+  }
+
+  const navLeft    = getNavLeft(vw);
+  const navRight   = vw - navLeft;
+  const panelWidth = Math.min(320, Math.max(220, vw * 0.26));
+  const panelLeft  = navRight - panelWidth / 2;
+  const roomCenterX = panelLeft - (ROOM_BASE_W * roomScale) / 2 - ROOM_X_OFFSET;
+  return { roomScale, navLeft, navRight, panelLeft, roomCenterX };
 }
 
 const Home = () => {
   const [profile, setProfile]         = useState(null);
   const [recentBlogs, setRecentBlogs] = useState([]);
   const [loading, setLoading]         = useState(true);
-  const [roomScale, setRoomScale]     = useState(() =>
-    typeof window === 'undefined' ? 0.7 : pickRoomScale(window.innerWidth, window.innerHeight)
+  const [roomLayout, setRoomLayout]   = useState(() =>
+    typeof window === 'undefined'
+      ? { roomScale: 0.7, navLeft: 64, navRight: 1136, panelLeft: 976, roomCenterX: 652 }
+      : getRoomLayout(window.innerWidth, window.innerHeight)
   );
+  const { roomScale, navLeft, navRight, panelLeft, roomCenterX } = roomLayout;
+
   const heroRef        = useRef(null);
   const heroContentRef = useRef(null);
 
   useEffect(() => {
-    const onResize = () => setRoomScale(pickRoomScale(window.innerWidth, window.innerHeight));
+    const onResize = () =>
+      setRoomLayout(getRoomLayout(window.innerWidth, window.innerHeight));
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -69,17 +110,14 @@ const Home = () => {
     <div className="home">
       {/* Hero */}
       <section className="hero" ref={heroRef}>
-        {/* 3D cursor-tracked room background (renders the stats blob too) */}
-        <Room3D />
+        {/* 3D room — desktop: right-aligned to nav; mobile: centred */}
+        <Room3D xCenter={roomCenterX} />
 
-        {/* Right panel: badge + tagline + buttons in one flex column,
-            centred on the room's right-edge x-position */}
+        {/* Right panel: badge + tagline + buttons — right edge tracks nav container's right edge */}
         <div
           ref={heroContentRef}
           className="hero-right-panel"
-          style={{
-            left: `calc(50% + ${(ROOM_BASE_W * roomScale) / 2}px)`,
-          }}
+          style={{ left: `${panelLeft}px` }}
         >
           <motion.div
             className="hero-badge"
@@ -87,11 +125,11 @@ const Home = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
-            <h1 className="hero-badge-name">
+            {/* <h1 className="hero-badge-name">
               {profile?.name || 'Aarya Jha'}
-            </h1>
+            </h1> */}
             <p className="hero-badge-title">
-              {profile?.title || 'Data Engineer II & AI/ML Researcher'}
+              {profile?.title || 'Data Engineer & AI/ML Researcher'}
             </p>
           </motion.div>
 
@@ -126,11 +164,11 @@ const Home = () => {
           On desktop this is hidden; the hero-right-panel handles it. */}
       <div className="mobile-identity">
         <div className="hero-badge">
-          <h1 className="hero-badge-name">
+          {/* <h1 className="hero-badge-name">
             {profile?.name || 'Aarya Jha'}
-          </h1>
+          </h1> */}
           <p className="hero-badge-title">
-            {profile?.title || 'Data Engineer II & AI/ML Researcher'}
+            {profile?.title || 'Data Engineer & AI/ML Researcher'}
           </p>
         </div>
         <div className="hero-panel-foot">

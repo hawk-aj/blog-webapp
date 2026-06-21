@@ -1,22 +1,22 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import './AdminDashboard.css';
 
 // ── Palette (dynamic / active-state colours only) ─────────────────────────────
 const P = {
-  espresso:      '#472d30',
-  maroon:        '#723d46',
-  coral:         '#e26d5c',
-  cream:         '#ffe1a8',
-  sage:          '#c9cba3',
-  border:        'rgba(201,203,163,0.20)',
-  borderSubtle:  'rgba(201,203,163,0.10)',
-  bgSurface:     'rgba(255,255,255,0.07)',
-  bgElevated:    'rgba(0,0,0,0.20)',
-  textSecondary: '#c9cba3',
-  textMuted:     'rgba(201,203,163,0.60)',
-  shadowSm:      '0 1px 4px rgba(71,45,48,0.50)',
+  espresso:      '#FAF7F2',
+  maroon:        '#FAF7F2',
+  coral:         '#2E5EF5',
+  cream:         '#1A2744',
+  sage:          '#5A7BA8',
+  border:        'rgba(26,39,68,0.12)',
+  borderSubtle:  'rgba(26,39,68,0.06)',
+  bgSurface:     '#FFFFFF',
+  bgElevated:    '#FFFFFF',
+  textSecondary: '#5A7BA8',
+  textMuted:     'rgba(90,123,168,0.60)',
+  shadowSm:      '0 1px 4px rgba(26,39,68,0.08)',
 };
 
 // ── Shared inline styles (colours / component-level, not layout) ──────────────
@@ -50,13 +50,13 @@ const c = {
   fieldGroup: { marginBottom: '1rem' },
   row: { display: 'flex', gap: '1rem', flexWrap: 'wrap' },
 
-  btn:        { padding: '0.55rem 1.25rem', borderRadius: '8px', border: 'none', cursor: 'pointer', fontSize: '0.875rem', fontWeight: '600', fontFamily: 'Inter, sans-serif', transition: 'background 0.15s' },
-  btnPrimary: { background: P.coral, color: P.cream },
-  btnDanger:  { background: 'rgba(226,109,92,0.15)', color: P.coral, border: `1px solid rgba(226,109,92,0.30)` },
-  btnGhost:   { background: 'rgba(255,255,255,0.06)', color: P.sage, border: `1px solid ${P.border}` },
+  btn:        { padding: '0.55rem 1.25rem', borderRadius: '8px', border: 'none', cursor: 'pointer', fontSize: '0.875rem', fontWeight: '600', fontFamily: 'var(--font-primary)', transition: 'background 0.15s' },
+  btnPrimary: { background: P.coral, color: '#FFFFFF' },
+  btnDanger:  { background: 'rgba(240,82,122,0.08)', color: '#F0527A', border: '1px solid rgba(240,82,122,0.25)' },
+  btnGhost:   { background: P.bgSurface, color: P.sage, border: `1px solid ${P.border}` },
 
-  error:   { background: 'rgba(226,109,92,0.15)', border: `1px solid rgba(226,109,92,0.35)`, color: P.coral,   borderRadius: '8px', padding: '0.65rem 1rem', fontSize: '0.875rem', marginBottom: '1rem' },
-  success: { background: 'rgba(201,203,163,0.10)', border: `1px solid rgba(201,203,163,0.25)`, color: P.sage, borderRadius: '8px', padding: '0.65rem 1rem', fontSize: '0.875rem', marginBottom: '1rem' },
+  error:   { background: 'rgba(240,82,122,0.08)', border: '1px solid rgba(240,82,122,0.25)', color: '#F0527A',  borderRadius: '8px', padding: '0.65rem 1rem', fontSize: '0.875rem', marginBottom: '1rem' },
+  success: { background: 'rgba(46,94,245,0.08)',  border: '1px solid rgba(46,94,245,0.20)',  color: P.coral,   borderRadius: '8px', padding: '0.65rem 1rem', fontSize: '0.875rem', marginBottom: '1rem' },
 
   table: { width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' },
   th:    { textAlign: 'left', padding: '0.6rem 0.75rem', borderBottom: `2px solid ${P.borderSubtle}`, color: P.textMuted, fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' },
@@ -65,12 +65,12 @@ const c = {
   badge: {
     display: 'inline-block', padding: '0.2rem 0.6rem', borderRadius: '20px',
     fontSize: '0.75rem', fontWeight: '500',
-    background: 'rgba(226,109,92,0.15)', color: P.sage,
+    background: 'rgba(46,94,245,0.08)', color: P.coral,
     marginRight: '0.35rem', marginBottom: '0.2rem',
   },
   tokenBox: {
     background: P.espresso, color: P.cream,
-    fontFamily: 'JetBrains Mono, monospace',
+    fontFamily: 'var(--font-mono)',
     borderRadius: '8px', padding: '1rem 1.25rem',
     fontSize: '0.85rem', wordBreak: 'break-all', marginBottom: '0.75rem',
     border: `1px solid ${P.border}`,
@@ -79,14 +79,14 @@ const c = {
   navBtn: {
     display: 'block', width: '100%', textAlign: 'left',
     padding: '0.7rem 1.25rem', background: 'none', border: 'none',
-    color: 'rgba(255,225,168,0.55)', cursor: 'pointer',
-    fontSize: '0.875rem', fontFamily: 'Inter, sans-serif', transition: 'all 0.15s',
+    color: P.textMuted, cursor: 'pointer',
+    fontSize: '0.875rem', fontFamily: 'var(--font-primary)', transition: 'all 0.15s',
   },
   navBtnActive: {
     color: P.coral, fontWeight: '600',
     borderLeft: `3px solid ${P.coral}`,
     paddingLeft: 'calc(1.25rem - 3px)',
-    background: 'rgba(226,109,92,0.10)',
+    background: 'rgba(46,94,245,0.08)',
   },
 };
 
@@ -176,6 +176,70 @@ function OverviewPanel({ api }) {
   );
 }
 
+// ── Markdown toolbar ──────────────────────────────────────────────────────────
+function MarkdownToolbar({ textareaRef, value, onChange }) {
+  const insert = (before, after = '', placeholder = 'text') => {
+    const el = textareaRef.current;
+    if (!el) return;
+    const start = el.selectionStart;
+    const end   = el.selectionEnd;
+    const sel   = value.substring(start, end) || placeholder;
+    onChange(value.substring(0, start) + before + sel + after + value.substring(end));
+    setTimeout(() => {
+      el.focus();
+      el.setSelectionRange(start + before.length, start + before.length + sel.length);
+    }, 0);
+  };
+
+  const insertLine = (prefix) => {
+    const el = textareaRef.current;
+    if (!el) return;
+    const start     = el.selectionStart;
+    const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+    const newVal    = value.substring(0, lineStart) + prefix + value.substring(lineStart);
+    onChange(newVal);
+    setTimeout(() => { el.focus(); el.setSelectionRange(lineStart + prefix.length, lineStart + prefix.length); }, 0);
+  };
+
+  const tools = [
+    { label: 'B',   title: 'Bold',        action: () => insert('**', '**', 'bold text'),       style: { fontWeight: '700' } },
+    { label: 'I',   title: 'Italic',      action: () => insert('*',  '*',  'italic text'),     style: { fontStyle: 'italic' } },
+    { label: 'H2',  title: 'Heading 2',   action: () => insertLine('## ') },
+    { label: 'H3',  title: 'Heading 3',   action: () => insertLine('### ') },
+    { label: '`',   title: 'Inline code', action: () => insert('`',  '`',  'code') },
+    { label: '```', title: 'Code block',  action: () => insert('\n```\n', '\n```', 'code here') },
+    { label: 'Link',title: 'Link',        action: () => insert('[',  '](url)', 'link text') },
+    { label: 'Img', title: 'Image (paste URL)', action: () => insert('![', '](https://)', 'alt text') },
+    { label: '---', title: 'Divider',     action: () => insert('\n\n---\n\n', '') },
+    { label: '• ',  title: 'Bullet list', action: () => insertLine('- ') },
+    { label: '1.', title: 'Numbered list',action: () => insertLine('1. ') },
+    { label: '>',   title: 'Blockquote',  action: () => insertLine('> ') },
+  ];
+
+  const btnStyle = {
+    padding: '0.25rem 0.55rem', border: `1px solid ${P.border}`, borderRadius: '4px',
+    background: P.bgSurface, cursor: 'pointer', fontSize: '0.75rem',
+    fontFamily: 'var(--font-mono)', color: P.cream, lineHeight: 1.4,
+    transition: 'background 0.1s, color 0.1s',
+  };
+
+  return (
+    <div style={{
+      display: 'flex', gap: '0.25rem', flexWrap: 'wrap',
+      padding: '0.5rem 0.6rem', background: 'var(--bg-primary)',
+      borderRadius: '8px 8px 0 0', border: `1.5px solid ${P.border}`, borderBottom: 'none',
+    }}>
+      {tools.map(t => (
+        <button key={t.label} type="button" title={t.title}
+          onMouseDown={e => { e.preventDefault(); t.action(); }}
+          style={{ ...btnStyle, ...(t.style || {}) }}>
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // ── Blogs ─────────────────────────────────────────────────────────────────────
 const emptyBlog = { title: '', excerpt: '', date: '', tags: '', content: '' };
 
@@ -186,6 +250,7 @@ function BlogsPanel({ api }) {
   const [error, setError]     = useState('');
   const [success, setSuccess] = useState('');
   const [focused, setFocused] = useState('');
+  const contentRef            = useRef(null);
 
   useEffect(() => { load(); }, []);
   const load = async () => {
@@ -238,9 +303,17 @@ function BlogsPanel({ api }) {
               placeholder="Machine Learning, Data Science" />
           </div>
           <div style={c.fieldGroup}>
-            <label style={c.label}>Content</label>
-            <textarea style={{ ...c.textarea, minHeight: '180px' }}
+            <label style={c.label}>Content (Markdown)</label>
+            <MarkdownToolbar
+              textareaRef={contentRef}
+              value={form.content || ''}
+              onChange={v => setForm({ ...form, content: v })}
+            />
+            <textarea ref={contentRef} style={{ ...c.textarea, minHeight: '280px', borderTopLeftRadius: 0, borderTopRightRadius: 0 }}
               value={form.content || ''} onChange={e => setForm({ ...form, content: e.target.value })} />
+            <p style={{ fontSize: '0.72rem', color: P.textMuted, marginTop: '0.35rem' }}>
+              Supports Markdown — use the toolbar or type directly. Images: paste any public URL.
+            </p>
           </div>
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <button style={{ ...c.btn, ...c.btnPrimary }} onClick={save}>Save</button>
@@ -261,7 +334,7 @@ function BlogsPanel({ api }) {
                 {blogs.map(b => (
                   <tr key={b.id}>
                     <td style={c.td}><strong>{b.title}</strong></td>
-                    <td style={{ ...c.td, fontFamily: 'JetBrains Mono, monospace', fontSize: '0.8rem', color: P.textSecondary, whiteSpace: 'nowrap' }}>{b.date}</td>
+                    <td style={{ ...c.td, fontFamily: 'DM Mono, monospace', fontSize: '0.8rem', color: P.textSecondary, whiteSpace: 'nowrap' }}>{b.date}</td>
                     <td style={c.td}>{(b.tags || []).map(t => <span style={c.badge} key={t}>{t}</span>)}</td>
                     <td style={{ ...c.td, whiteSpace: 'nowrap' }}>
                       <button style={{ ...c.btn, ...c.btnGhost, marginRight: '0.5rem' }} onClick={() => openEdit(b)}>Edit</button>
@@ -402,7 +475,7 @@ function ExperiencePanel({ api }) {
                 <strong style={{ color: P.cream }}>{item.position}</strong>
                 <span style={{ color: P.coral, margin: '0 0.4rem' }}>@</span>
                 <strong style={{ color: P.coral }}>{item.company}</strong>
-                <p style={{ color: P.textMuted, fontSize: '0.78rem', margin: '0.25rem 0 0', fontFamily: 'JetBrains Mono, monospace' }}>
+                <p style={{ color: P.textMuted, fontSize: '0.78rem', margin: '0.25rem 0 0', fontFamily: 'DM Mono, monospace' }}>
                   {item.duration} &middot; {item.location}
                 </p>
               </div>
@@ -497,7 +570,7 @@ function RamblingsPanel({ api }) {
                 {items.map(r => (
                   <tr key={r.id}>
                     <td style={c.td}><strong>{r.title}</strong></td>
-                    <td style={{ ...c.td, fontFamily: 'JetBrains Mono, monospace', fontSize: '0.8rem', color: P.textSecondary, whiteSpace: 'nowrap' }}>{r.date}</td>
+                    <td style={{ ...c.td, fontFamily: 'DM Mono, monospace', fontSize: '0.8rem', color: P.textSecondary, whiteSpace: 'nowrap' }}>{r.date}</td>
                     <td style={c.td}><span style={c.badge}>{r.mood}</span></td>
                     <td style={{ ...c.td, whiteSpace: 'nowrap' }}>
                       <button style={{ ...c.btn, ...c.btnGhost, marginRight: '0.5rem' }} onClick={() => openEdit(r)}>Edit</button>
@@ -546,7 +619,7 @@ export default function AdminDashboard() {
       <aside className={`admin-sidebar${sidebarOpen ? ' open' : ''}`}>
         <div className="admin-side-header">
           <p style={{ color: P.cream, fontWeight: '700', fontSize: '1rem', margin: 0 }}>Admin</p>
-          <p style={{ color: P.textMuted, fontSize: '0.75rem', margin: '0.25rem 0 0', fontFamily: 'JetBrains Mono, monospace' }}>aaryajha.com</p>
+          <p style={{ color: P.textMuted, fontSize: '0.75rem', margin: '0.25rem 0 0', fontFamily: 'DM Mono, monospace' }}>aaryajha.com</p>
         </div>
         <nav className="admin-nav">
           {TABS.map(t => (
@@ -575,7 +648,7 @@ export default function AdminDashboard() {
             </button>
             <span style={{ fontWeight: '700', color: P.cream, fontSize: '1.1rem' }}>{label}</span>
           </div>
-          <span className="admin-topbar-meta" style={{ fontSize: '0.75rem', color: P.textMuted, fontFamily: 'JetBrains Mono, monospace' }}>
+          <span className="admin-topbar-meta" style={{ fontSize: '0.75rem', color: P.textMuted, fontFamily: 'DM Mono, monospace' }}>
             session &middot; 1h
           </span>
         </div>

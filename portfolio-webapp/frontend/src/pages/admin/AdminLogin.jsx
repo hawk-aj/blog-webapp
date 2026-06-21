@@ -16,65 +16,65 @@ const s = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    background: '#723d46',
-    fontFamily: 'Inter, sans-serif',
+    background: 'var(--bg-primary)',
+    fontFamily: 'var(--font-primary)',
     padding: '1rem',
   },
   card: {
-    background: 'rgba(255,255,255,0.07)',
+    background: 'var(--bg-surface)',
     borderRadius: '12px',
     padding: '2.5rem',
     width: '100%',
     maxWidth: '400px',
-    border: '1px solid rgba(201,203,163,0.20)',
-    boxShadow: '0 8px 32px rgba(71,45,48,0.70)',
+    border: '1px solid var(--border)',
+    boxShadow: 'var(--shadow-lg)',
   },
   logo: { textAlign: 'center', marginBottom: '2rem' },
   lockIcon: { fontSize: '2rem', display: 'block', marginBottom: '0.75rem' },
-  title: { fontSize: '1.4rem', fontWeight: '700', color: '#ffe1a8', margin: '0 0 0.25rem' },
-  subtitle: { fontSize: '0.82rem', color: 'rgba(201,203,163,0.60)', margin: 0, fontFamily: 'JetBrains Mono, monospace' },
+  title: { fontSize: '1.4rem', fontWeight: '700', color: 'var(--text-primary)', margin: '0 0 0.25rem', fontFamily: 'var(--font-display)' },
+  subtitle: { fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0, fontFamily: 'var(--font-mono)' },
 
   label: {
     display: 'block', fontSize: '0.75rem', fontWeight: '600',
-    color: 'rgba(201,203,163,0.60)', marginBottom: '0.4rem',
+    color: 'var(--text-muted)', marginBottom: '0.4rem',
     textTransform: 'uppercase', letterSpacing: '0.06em',
   },
   input: {
     width: '100%', padding: '0.75rem 1rem',
-    border: '1.5px solid rgba(201,203,163,0.20)',
+    border: '1.5px solid var(--border)',
     borderRadius: '8px', fontSize: '1rem', outline: 'none',
-    boxSizing: 'border-box', background: 'rgba(0,0,0,0.20)',
-    color: '#ffe1a8', fontFamily: 'Inter, sans-serif', transition: 'border-color 0.2s',
+    boxSizing: 'border-box', background: 'var(--bg-surface)',
+    color: 'var(--text-primary)', fontFamily: 'var(--font-primary)', transition: 'border-color 0.2s, box-shadow 0.2s',
   },
-  inputFocus: { borderColor: '#e26d5c' },
+  inputFocus: { borderColor: 'var(--accent-blue)', boxShadow: '0 0 0 3px rgba(46,94,245,0.12)' },
   btn: {
     width: '100%', padding: '0.85rem',
-    background: '#e26d5c', color: '#ffe1a8',
+    background: 'var(--accent-blue)', color: 'var(--text-inverse)',
     border: 'none', borderRadius: '8px', fontSize: '1rem',
     fontWeight: '600', cursor: 'pointer', marginTop: '1.25rem',
-    transition: 'background 0.2s', fontFamily: 'Inter, sans-serif',
+    transition: 'background 0.2s', fontFamily: 'var(--font-primary)',
   },
-  btnHover: { background: '#d4574a' },
+  btnHover: { background: 'var(--accent-blue-hover)' },
   btnDisabled: { opacity: 0.45, cursor: 'not-allowed' },
   error: {
-    background: 'rgba(226,109,92,0.15)', border: '1px solid rgba(226,109,92,0.35)',
-    color: '#e26d5c', borderRadius: '8px', padding: '0.75rem 1rem',
+    background: 'rgba(240,82,122,0.08)', border: '1px solid rgba(240,82,122,0.30)',
+    color: 'var(--accent-pink)', borderRadius: '8px', padding: '0.75rem 1rem',
     fontSize: '0.875rem', marginTop: '1rem',
   },
   success: {
-    background: 'rgba(201,203,163,0.12)', border: '1px solid rgba(201,203,163,0.30)',
-    color: '#c9cba3', borderRadius: '8px', padding: '0.75rem 1rem',
+    background: 'rgba(46,94,245,0.08)', border: '1px solid rgba(46,94,245,0.25)',
+    color: 'var(--accent-blue)', borderRadius: '8px', padding: '0.75rem 1rem',
     fontSize: '0.875rem', marginTop: '1rem',
   },
   link: {
-    background: 'none', border: 'none', color: '#e26d5c',
+    background: 'none', border: 'none', color: 'var(--accent-blue)',
     cursor: 'pointer', fontSize: '0.82rem', padding: 0,
-    fontFamily: 'Inter, sans-serif', textDecoration: 'underline',
+    fontFamily: 'var(--font-primary)', textDecoration: 'underline',
   },
-  hint: { fontSize: '0.8rem', color: 'rgba(201,203,163,0.60)', marginTop: '0.5rem', lineHeight: '1.5' },
+  hint: { fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.5rem', lineHeight: '1.5' },
   fieldGroup: { marginBottom: '1rem' },
   row: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' },
-  divider: { borderTop: '1px solid rgba(201,203,163,0.10)', margin: '1.5rem 0 0' },
+  divider: { borderTop: '1px solid var(--border-subtle)', margin: '1.5rem 0 0' },
 };
 
 export default function AdminLogin() {
@@ -193,8 +193,8 @@ export default function AdminLogin() {
 
         {phase === PHASE.RECOVER_REQUEST && (
           <>
-            <p style={{ color: '#c9cba3', marginBottom: '1.25rem', lineHeight: '1.6', fontSize: '0.9rem' }}>
-              A recovery code will be sent to <strong style={{ color: '#ffe1a8' }}>aj240502@gmail.com</strong>.
+            <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem', lineHeight: '1.6', fontSize: '0.9rem' }}>
+              A recovery code will be sent to <strong style={{ color: 'var(--text-primary)' }}>aj240502@gmail.com</strong>.
             </p>
             <button onClick={requestRecovery} disabled={loading}
               style={{ ...s.btn, ...(loading ? s.btnDisabled : {}) }}>

@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, ArrowLeft } from 'lucide-react';
 import axios from 'axios';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 const BlogPost = () => {
   const { id } = useParams();
@@ -37,76 +39,6 @@ const BlogPost = () => {
     );
   }
 
-  /* Inline content sections keyed by blog.id */
-  const extraContent = {
-    1: (
-      <>
-        <p>
-          When we first encountered the limitations of traditional collaborative filtering at Atomberg Technologies,
-          it became clear that we needed a fundamentally different approach. Market basket analysis had also failed
-          to produce the results we were looking for, leaving us with a critical challenge: how do we create a
-          recommendation system that truly understands user behaviour?
-        </p>
-        <h2>The Problem with Traditional Approaches</h2>
-        <p>
-          Collaborative filtering, while powerful in many contexts, struggles with sparse data and cold start problems.
-          In our case, user interactions were limited, and the traditional matrix factorisation techniques weren't
-          capturing the nuanced patterns we observed in user behaviour. Market basket analysis, on the other hand,
-          was too rigid for the dynamic nature of our user base.
-        </p>
-        <h2>The Convolution-Inspired Solution</h2>
-        <p>
-          The breakthrough came when I started thinking about user behaviour patterns as spatial relationships,
-          similar to how convolutional neural networks process images. Instead of treating user-item interactions
-          as isolated points, we could view them as part of a larger behavioural landscape where proximity and
-          context matter significantly.
-        </p>
-        <p>
-          Our matrix-based approach applies convolution-like operations to user behaviour matrices, allowing us to
-          capture local patterns and relationships that traditional methods miss.
-        </p>
-      </>
-    ),
-    2: (
-      <>
-        <p>
-          Speaker diarization — the process of determining "who spoke when" in an audio recording — is one of the
-          most challenging problems in speech processing. During my research internship at Simbo.ai, I had the
-          opportunity to dive deep into this fascinating field.
-        </p>
-        <h2>Understanding the Challenge</h2>
-        <p>
-          The complexity of speaker diarization lies in the multitude of variables: overlapping speech, background
-          noise, varying acoustic conditions, and the need to distinguish between speakers with similar vocal
-          characteristics.
-        </p>
-        <h2>Novel Clustering Approach</h2>
-        <p>
-          Our innovation centred around a novel clustering methodology that combines spectral analysis with temporal
-          modelling. By incorporating submodules from various existing pipelines and introducing our own clustering
-          algorithm, we achieved significant improvements in speaker separation accuracy.
-        </p>
-      </>
-    ),
-    3: (
-      <>
-        <p>
-          Deploying machine learning models in production is where theory meets reality. Building a great model is
-          only half the battle — the real challenge lies in making it scalable, reliable, and maintainable.
-        </p>
-        <h2>The AWS Ecosystem for ML</h2>
-        <p>
-          AWS Glue has been instrumental in our data preprocessing pipelines, allowing us to transform and clean
-          massive datasets efficiently. Lambda functions serve as the backbone for real-time inference endpoints.
-        </p>
-        <h2>Lessons Learned</h2>
-        <p>
-          One of the most important lessons I've learned is the importance of monitoring and observability.
-          Building systems that are not just functional, but also transparent and maintainable, is key.
-        </p>
-      </>
-    ),
-  };
 
   return (
     <div className="blog-post">
@@ -171,8 +103,7 @@ const BlogPost = () => {
             }}
               className="blog-body"
             >
-              <p>{blog.content}</p>
-              {extraContent[blog.id]}
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{blog.content || ''}</ReactMarkdown>
             </div>
           </motion.div>
 
